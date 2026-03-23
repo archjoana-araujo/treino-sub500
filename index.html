@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Joana · Sub 5:00</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Syne+Mono&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg: #0d0d14;
+  --card: #14141f;
+  --card2: #1c1c2e;
+  --border: #2a2a40;
+  --accent: #f0e040;
+  --run: #f0e040;
+  --gym: #40d9a0;
+  --rest: #4a4a6a;
+  --text: #f0f0fa;
+  --muted: #7070a0;
+  --xp: #c080ff;
+  --danger: #ff6060;
+  --glow: rgba(240,224,64,0.15);
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Stars bg */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(96,60,200,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(240,224,64,0.05) 0%, transparent 50%);
+  pointer-events:none; z-index:0;
+}
+
+.app { max-width:480px; margin:0 auto; padding:24px 16px 120px; position:relative; z-index:1; }
+
+/* ───── QUOTE BANNER ───── */
+.quote-banner {
+  background: linear-gradient(135deg, #1c1c30, #14142a);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  animation: slideIn 0.5s ease;
+  position: relative;
+  overflow: hidden;
+}
+.quote-banner::after {
+  content:'"';
+  position:absolute; right:16px; top:-10px;
+  font-size:80px; color:rgba(240,224,64,0.06);
+  font-family:'Syne', sans-serif; font-weight:800;
+  line-height:1; pointer-events:none;
+}
+.quote-text {
+  font-size:13.5px; line-height:1.65;
+  color:var(--text); font-style:italic; font-weight:400;
+}
+.quote-refresh {
+  margin-top:10px;
+  background:none; border:none; cursor:pointer;
+  font-family:'Nunito',sans-serif; font-size:11px;
+  color:var(--muted); letter-spacing:0.05em;
+  transition: color 0.2s;
+}
+.quote-refresh:hover { color:var(--accent); }
+
+/* ───── HEADER ───── */
+.header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:20px;
+}
+.header-title { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; }
+.header-title span { color:var(--accent); }
+
+.xp-badge {
+  background: linear-gradient(135deg, #3a1a6a, #5a2a9a);
+  border: 1px solid rgba(192,128,255,0.3);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-family:'Syne Mono', monospace;
+  font-size:12px; color:var(--xp);
+  display:flex; align-items:center; gap:6px;
+}
+
+/* ───── PROGRESS BAR ───── */
+.progress-section { margin-bottom:24px; }
+.progress-meta {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:8px;
+}
+.progress-label { font-size:11px; color:var(--muted); font-family:'Syne Mono',monospace; letter-spacing:0.1em; text-transform:uppercase; }
+.progress-pct { font-size:11px; color:var(--accent); font-family:'Syne Mono',monospace; font-weight:700; }
+.progress-bar {
+  height:8px; background:var(--card2); border-radius:99px; overflow:hidden;
+}
+.progress-fill {
+  height:100%; border-radius:99px;
+  background: linear-gradient(90deg, var(--accent), #ffb020);
+  transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 0 12px rgba(240,224,64,0.4);
+}
+
+/* ───── STREAK + STATS ───── */
+.stats-row {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+  margin-bottom:24px;
+}
+.stat-card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:12px; padding:14px 12px; text-align:center;
+}
+.stat-val {
+  font-family:'Syne',sans-serif; font-size:26px; font-weight:800;
+  line-height:1; margin-bottom:4px;
+}
+.stat-val.yellow { color:var(--accent); }
+.stat-val.purple { color:var(--xp); }
+.stat-val.green  { color:var(--gym); }
+.stat-lbl { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; font-family:'Syne Mono',monospace; }
+
+/* ───── WEEK SELECTOR ───── */
+.week-nav {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:16px;
+}
+.week-nav-title { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; }
+.week-arrows { display:flex; gap:6px; }
+.week-btn {
+  background:var(--card2); border:1px solid var(--border);
+  color:var(--text); width:32px; height:32px; border-radius:8px;
+  cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;
+  transition: all 0.15s;
+}
+.week-btn:hover { background:var(--border); }
+.week-btn:disabled { opacity:0.3; cursor:default; }
+
+/* ───── DAY CARDS ───── */
+.days-list { display:flex; flex-direction:column; gap:10px; }
+
+.day-card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:16px; overflow:hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+  cursor:pointer;
+}
+.day-card:hover { transform:translateY(-1px); box-shadow:0 4px 20px rgba(0,0,0,0.3); }
+.day-card.done { border-color: transparent; }
+.day-card.done.run-type { border-color:rgba(240,224,64,0.4); background: linear-gradient(135deg, #1e1e10, #14141f); }
+.day-card.done.gym-type { border-color:rgba(64,217,160,0.4); background: linear-gradient(135deg, #0e1e18, #14141f); }
+.day-card.done.rest-type { border-color:rgba(74,74,106,0.4); }
+.day-card.skipped { opacity:0.5; }
+
+.day-header {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 16px;
+}
+.day-check {
+  width:36px; height:36px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:700; border:2px solid var(--border);
+  transition: all 0.2s; cursor:pointer;
+  background:var(--card2);
+}
+.run-type .day-check { border-color:rgba(240,224,64,0.3); color:var(--run); }
+.gym-type .day-check { border-color:rgba(64,217,160,0.3); color:var(--gym); }
+.rest-type .day-check { border-color:var(--border); color:var(--muted); }
+.done .day-check {
+  border-color:transparent !important;
+  color:#0d0d14 !important;
+}
+.done.run-type .day-check { background:var(--run); }
+.done.gym-type .day-check { background:var(--gym); }
+.done.rest-type .day-check { background:var(--rest); }
+
+.day-info { flex:1; }
+.day-name { font-size:11px; color:var(--muted); font-family:'Syne Mono',monospace; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:3px; }
+.day-title { font-size:14px; font-weight:700; font-family:'Syne',sans-serif; }
+.run-type .day-title { color:var(--run); }
+.gym-type .day-title { color:var(--gym); }
+.rest-type .day-title { color:var(--muted); }
+
+.day-duration {
+  font-size:10px; font-family:'Syne Mono',monospace;
+  color:var(--muted); background:var(--card2);
+  padding:4px 8px; border-radius:6px;
+}
+
+/* Expandable content */
+.day-body {
+  display:none; padding:0 16px 14px;
+  border-top:1px solid var(--border);
+}
+.day-card.expanded .day-body { display:block; }
+
+.day-body-inner { padding-top:12px; }
+
+.workout-block {
+  margin-bottom:10px;
+}
+.workout-block-title {
+  font-size:10px; font-family:'Syne Mono',monospace;
+  text-transform:uppercase; letter-spacing:0.15em;
+  color:var(--muted); margin-bottom:6px;
+}
+.workout-items { display:flex; flex-direction:column; gap:4px; }
+.workout-item {
+  display:flex; align-items:flex-start; gap:8px;
+  font-size:12.5px; line-height:1.5; color:var(--text);
+}
+.workout-item-dot {
+  width:5px; height:5px; border-radius:50%; flex-shrink:0;
+  margin-top:5px;
+}
+.run-type .workout-item-dot { background:var(--run); }
+.gym-type .workout-item-dot { background:var(--gym); }
+.rest-type .workout-item-dot { background:var(--rest); }
+
+.injury-note {
+  margin-top:10px;
+  background:rgba(255,96,96,0.08); border:1px solid rgba(255,96,96,0.2);
+  border-radius:8px; padding:8px 12px;
+  font-size:11px; color:rgba(255,160,100,0.9); line-height:1.5;
+}
+
+.action-row {
+  margin-top:14px; display:flex; gap:8px;
+}
+.btn-done {
+  flex:1; padding:10px; border-radius:10px; border:none;
+  font-family:'Syne',sans-serif; font-size:13px; font-weight:700;
+  cursor:pointer; transition: all 0.2s;
+}
+.run-type .btn-done { background:var(--run); color:#0d0d14; }
+.gym-type .btn-done { background:var(--gym); color:#0d0d14; }
+.rest-type .btn-done { background:var(--rest); color:var(--text); }
+.btn-done:hover { transform:scale(1.02); filter:brightness(1.1); }
+.btn-skip {
+  padding:10px 14px; border-radius:10px;
+  background:var(--card2); border:1px solid var(--border);
+  color:var(--muted); font-family:'Syne',sans-serif; font-size:12px;
+  cursor:pointer; transition: all 0.15s;
+}
+.btn-skip:hover { border-color:var(--danger); color:var(--danger); }
+.btn-undo {
+  padding:10px 14px; border-radius:10px;
+  background:var(--card2); border:1px solid var(--border);
+  color:var(--muted); font-family:'Syne',sans-serif; font-size:11px;
+  cursor:pointer; transition: all 0.15s;
+}
+.btn-undo:hover { border-color:var(--muted); color:var(--text); }
+
+/* ───── PAIN CHECK ───── */
+.pain-section {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:16px; margin-bottom:24px;
+}
+.pain-title { font-size:12px; font-family:'Syne Mono',monospace; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase; margin-bottom:10px; }
+.pain-btns { display:flex; gap:6px; }
+.pain-btn {
+  flex:1; padding:8px 4px; border-radius:8px; border:1px solid var(--border);
+  background:var(--card2); cursor:pointer; font-family:'Nunito',sans-serif;
+  font-size:11px; font-weight:600; transition: all 0.15s; text-align:center;
+}
+.pain-btn.active-green { background:rgba(64,217,160,0.15); border-color:var(--gym); color:var(--gym); }
+.pain-btn.active-yellow { background:rgba(240,200,40,0.15); border-color:#f0c828; color:#f0c828; }
+.pain-btn.active-red { background:rgba(255,96,96,0.15); border-color:var(--danger); color:var(--danger); }
+.pain-msg { margin-top:8px; font-size:11.5px; color:var(--muted); line-height:1.5; }
+
+/* ───── CELEBRATION OVERLAY ───── */
+.celebration {
+  display:none; position:fixed; inset:0; z-index:100;
+  background:rgba(13,13,20,0.95);
+  flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:32px;
+  animation: fadeIn 0.4s ease;
+}
+.celebration.show { display:flex; }
+.celebration-emoji { font-size:80px; margin-bottom:24px; animation: bounce 0.6s ease infinite alternate; }
+.celebration-title {
+  font-family:'Syne',sans-serif; font-size:42px; font-weight:800;
+  color:var(--accent); line-height:1; margin-bottom:16px;
+  animation: glow 1.5s ease infinite alternate;
+}
+.celebration-text { font-size:16px; color:var(--text); line-height:1.6; max-width:320px; margin-bottom:32px; }
+.celebration-close {
+  background:var(--accent); color:#0d0d14;
+  border:none; border-radius:14px; padding:14px 32px;
+  font-family:'Syne',sans-serif; font-size:16px; font-weight:800;
+  cursor:pointer; transition: transform 0.15s;
+}
+.celebration-close:hover { transform:scale(1.04); }
+.confetti-container { position:fixed; inset:0; pointer-events:none; z-index:99; }
+
+/* ───── WEEK COMPLETE BANNER ───── */
+.week-complete {
+  display:none; background:linear-gradient(135deg, #1e2010, #141a10);
+  border:1px solid rgba(240,224,64,0.4); border-radius:14px;
+  padding:16px 20px; margin-bottom:16px; text-align:center;
+}
+.week-complete.show { display:block; }
+.week-complete-emoji { font-size:28px; margin-bottom:6px; }
+.week-complete-text { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; color:var(--accent); }
+
+@keyframes slideIn { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-20px)} }
+@keyframes glow { from{text-shadow:0 0 20px rgba(240,224,64,0.5)} to{text-shadow:0 0 40px rgba(240,224,64,0.9), 0 0 80px rgba(240,224,64,0.3)} }
+@keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.3)} 100%{transform:scale(1)} }
+@keyframes confettiFall {
+  0%{transform:translateY(-20px) rotate(0deg); opacity:1}
+  100%{transform:translateY(100vh) rotate(720deg); opacity:0}
+}
+@keyframes sheetUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+
+/* ───── DAY EDITOR SHEET ───── */
+.sheet-backdrop {
+  display:none; position:fixed; inset:0; z-index:200;
+  background:rgba(0,0,0,0.7); backdrop-filter:blur(4px);
+}
+.sheet-backdrop.show { display:block; }
+
+.sheet {
+  position:fixed; bottom:0; left:0; right:0; z-index:201;
+  background:#16162a; border-radius:24px 24px 0 0;
+  border-top:1px solid var(--border);
+  padding:0 0 40px; max-height:92vh; overflow-y:auto;
+  transform:translateY(100%); transition:transform 0.35s cubic-bezier(0.34,1.2,0.64,1);
+}
+.sheet.show { transform:translateY(0); }
+
+.sheet-handle {
+  width:40px; height:4px; background:var(--border);
+  border-radius:99px; margin:14px auto 0;
+}
+.sheet-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 20px 0;
+}
+.sheet-title { font-family:'Syne',sans-serif; font-size:18px; font-weight:800; }
+.sheet-close {
+  background:var(--card2); border:1px solid var(--border);
+  color:var(--muted); width:32px; height:32px; border-radius:50%;
+  cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center;
+}
+.sheet-subtitle {
+  font-size:12px; color:var(--muted); padding:8px 20px 16px; line-height:1.5;
+  border-bottom:1px solid var(--border);
+}
+
+.days-of-week {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:6px;
+  padding:16px 20px 8px;
+}
+.dow-btn {
+  padding:10px 4px; border-radius:10px; border:1px solid var(--border);
+  background:var(--card2); cursor:pointer; text-align:center;
+  font-family:'Syne',sans-serif; font-size:12px; font-weight:700;
+  color:var(--muted); transition:all 0.15s;
+}
+.dow-btn.selected { background:rgba(240,224,64,0.15); border-color:var(--accent); color:var(--accent); }
+.dow-btn:disabled { opacity:0.3; cursor:default; }
+
+.slot-section { padding:8px 20px 0; }
+.slot-section-title {
+  font-size:10px; font-family:'Syne Mono',monospace; letter-spacing:0.15em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:10px;
+}
+
+.slots-list { display:flex; flex-direction:column; gap:6px; }
+
+.slot-row {
+  display:flex; align-items:center; gap:10px;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:12px; padding:10px 14px;
+  cursor:grab; user-select:none; transition:all 0.15s;
+}
+.slot-row:active { cursor:grabbing; opacity:0.8; transform:scale(0.98); }
+.slot-row.dragging { opacity:0.4; border-style:dashed; }
+.slot-row.drag-over { border-color:var(--accent); background:rgba(240,224,64,0.06); }
+
+.slot-drag-handle { color:var(--muted); font-size:16px; flex-shrink:0; }
+.slot-num {
+  font-family:'Syne Mono',monospace; font-size:11px;
+  color:var(--muted); flex-shrink:0; min-width:16px;
+}
+.slot-day-name {
+  flex:1; font-family:'Syne',sans-serif; font-size:14px; font-weight:700;
+}
+.slot-type-badge {
+  font-size:10px; font-family:'Syne Mono',monospace; padding:3px 8px; border-radius:4px;
+}
+.slot-type-badge.run { background:rgba(240,224,64,0.15); color:var(--run); }
+.slot-type-badge.gym { background:rgba(64,217,160,0.15); color:var(--gym); }
+.slot-type-badge.rest { background:rgba(74,74,106,0.2); color:var(--muted); }
+
+.sheet-actions { padding:16px 20px 0; display:flex; gap:8px; }
+.btn-save {
+  flex:1; padding:14px; border-radius:12px; border:none;
+  background:var(--accent); color:#0d0d14;
+  font-family:'Syne',sans-serif; font-size:15px; font-weight:800;
+  cursor:pointer; transition:all 0.15s;
+}
+.btn-save:hover { filter:brightness(1.08); transform:scale(1.01); }
+.btn-cancel {
+  padding:14px 18px; border-radius:12px;
+  background:var(--card2); border:1px solid var(--border);
+  color:var(--muted); font-family:'Syne',sans-serif; font-size:14px;
+  cursor:pointer;
+}
+
+.schedule-bar {
+  display:flex; gap:4px; margin-bottom:20px;
+}
+.sched-dot {
+  flex:1; height:6px; border-radius:99px; background:var(--card2);
+}
+.sched-dot.run { background:var(--run); }
+.sched-dot.gym { background:var(--gym); }
+.sched-dot.rest { background:var(--rest); }
+
+/* Settings gear button */
+.settings-btn {
+  background:var(--card2); border:1px solid var(--border);
+  color:var(--muted); width:34px; height:34px; border-radius:10px;
+  cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center;
+  transition:all 0.15s; flex-shrink:0;
+}
+.settings-btn:hover { border-color:var(--accent); color:var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="confetti-container" id="confetti"></div>
+
+<!-- Day Editor Sheet -->
+<div class="sheet-backdrop" id="sheet-backdrop" onclick="closeEditor()"></div>
+<div class="sheet" id="day-editor">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">📅 Os teus dias de treino</div>
+    <button class="sheet-close" onclick="closeEditor()">✕</button>
+  </div>
+  <div class="sheet-subtitle">
+    Escolhe os 4 dias da semana e ordena-os a teu gosto.<br>
+    A sequência Run → Gym → Run → Gym é recomendada para proteger o joelho.
+  </div>
+
+  <!-- Day picker -->
+  <div style="padding:14px 20px 4px">
+    <div class="slot-section-title">1. Escolhe os dias (seleciona 4)</div>
+    <div class="days-of-week" id="dow-picker"></div>
+    <div style="font-size:11px;color:var(--muted);padding:6px 0 0;font-family:'Syne Mono',monospace;" id="dow-count"></div>
+  </div>
+
+  <!-- Slot order -->
+  <div class="slot-section" style="margin-top:8px">
+    <div class="slot-section-title">2. Arrasta para reordenar</div>
+    <div class="slots-list" id="slots-list"></div>
+  </div>
+
+  <div class="sheet-actions">
+    <button class="btn-save" onclick="saveSchedule()">Guardar horário ✓</button>
+    <button class="btn-cancel" onclick="closeEditor()">Cancelar</button>
+  </div>
+</div>
+
+<div class="celebration" id="celebration">
+  <div class="celebration-emoji" id="cel-emoji">🏆</div>
+  <div class="celebration-title" id="cel-title">ÉPICA!</div>
+  <div class="celebration-text" id="cel-text">Treino concluído!</div>
+  <button class="celebration-close" onclick="closeCelebration()">Continuar 💪</button>
+</div>
+
+<div class="app">
+
+  <!-- Quote -->
+  <div class="quote-banner" id="quote-banner">
+    <div class="quote-text" id="quote-text">A carregar...</div>
+    <button class="quote-refresh" onclick="newQuote()">↻ nova frase</button>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-title">Joana <span>·</span> Sub 5:00</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="settings-btn" onclick="openEditor()" title="Editar dias de treino">⚙️</button>
+      <div class="xp-badge">⚡ <span id="xp-total">0</span> XP</div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-section">
+    <div class="progress-meta">
+      <span class="progress-label">Progresso geral</span>
+      <span class="progress-pct" id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-val yellow" id="stat-streak">0</div>
+      <div class="stat-lbl">🔥 Streak</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val green" id="stat-done">0</div>
+      <div class="stat-lbl">✓ Feitos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val purple" id="stat-weeks">0/10</div>
+      <div class="stat-lbl">⚡ Semanas</div>
+    </div>
+  </div>
+
+  <!-- Pain check -->
+  <div class="pain-section">
+    <div class="pain-title">🦵 Como está o joelho hoje?</div>
+    <div class="pain-btns">
+      <button class="pain-btn" onclick="setPain('green', this)">🟢 Ok</button>
+      <button class="pain-btn" onclick="setPain('yellow', this)">🟡 Moderado</button>
+      <button class="pain-btn" onclick="setPain('red', this)">🔴 Dor</button>
+    </div>
+    <div class="pain-msg" id="pain-msg"></div>
+  </div>
+
+  <!-- Week navigation -->
+  <div class="week-nav">
+    <div class="week-nav-title" id="week-nav-title">Semana 1</div>
+    <div class="week-arrows">
+      <button class="week-btn" id="prev-btn" onclick="changeWeek(-1)" disabled>←</button>
+      <button class="week-btn" id="next-btn" onclick="changeWeek(1)">→</button>
+    </div>
+  </div>
+
+  <div class="week-complete" id="week-complete-banner">
+    <div class="week-complete-emoji">🌟</div>
+    <div class="week-complete-text" id="week-complete-text">Semana concluída!</div>
+  </div>
+
+  <div class="schedule-bar" id="schedule-bar"></div>
+
+  <div class="days-list" id="days-list"></div>
+
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────
+const quotes = [
+  "O teu joelho não é um obstáculo. É a razão pela qual cada treino que completas vale o dobro.",
+  "Sub 5:00/km não é um número. É a prova de que te respeitaste o suficiente para aparecer todos os dias.",
+  "A cartilagem não se regenera com repouso. Regenera-se com carga certa, consistência e teimosia inteligente.",
+  "Cada check que dás hoje é uma tijolada na fundação do dia 31 de maio.",
+  "Não treinas apesar do joelho. Treinas com o joelho. Essa distinção faz-te uma corredora diferente.",
+  "A dor que ignoras hoje volta amanhã com juros. A dor que respeitas hoje transforma-se em força.",
+  "Aparecer já é ganhar. O pace vem depois.",
+  "O progresso não é linear. Os dias maus são parte do plano.",
+  "Cada milímetro de cartilagem que proteges hoje é um quilómetro que corres amanhã.",
+  "Não precisas de te sentir pronta. Precisas de aparecer.",
+  "A corredora que chegas a ser no dia 31 está a ser construída agora, neste exato momento.",
+  "Glúteos fortes, joelho feliz. Hip thrust não é opcional — é proteção.",
+];
+
+const ALL_DAYS = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+
+// Session types per slot position (1=run,2=gym,3=run,4=gym/rest pattern)
+const SESSION_TYPES = ['run','gym','run','gym'];
+
+const plan = [
+  // WEEK 1 — Base
+  { week:1, slot:0, type:'run', title:'Corrida fácil',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (5 min)', items:['Protocolo IT band: rolo de foam TFL 60s/lado','Clamshell 2x15 + abdução lateral 2x15','Andar rápido 2 min'] },
+      { title:'Treino principal (30 min)', items:['30 min corrida Z2 em piso plano','Pace muito confortável — consegues falar','Cadência alvo: 170 spm'] },
+      { title:'Retorno (10 min)', items:['5 min caminhada','Alongamento IT band 3x30s/lado','Rolo de foam glúteo médio 60s/lado'] },
+    ],
+    injury:'⚠️ Piso plano obrigatório. Se sentires o joelho, para e avalia.', xp:30 },
+
+  { week:1, slot:1, type:'gym', title:'Ativação glúteo + core',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação IT band (5 min)', items:['Clamshell 2x15/lado','Side-lying abduction 2x15/lado'] },
+      { title:'Força (30 min)', items:['Ponte de glúteos 3x15 (bilateral)','Hip thrust com haltere 3x12','RDL bilateral 3x12','Leg curl deitado 3x15','Panturrilha excêntrica 3x20 (lento na descida)','Dead bug 3x12'] },
+      { title:'Core (10 min)', items:['Prancha 3x45s','Bird-dog 3x12/lado','Prancha lateral 2x30s/lado'] },
+    ],
+    injury:'⚠️ Sem agachamento profundo. Goblet squat máx. 70° se quiseres adicionar.', xp:25 },
+
+  { week:1, slot:2, type:'run', title:'Corrida regenerativa',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (5 min)', items:['Protocolo IT band completo','Mobilidade quadris: 5 movimentos circulares/lado'] },
+      { title:'Corrida (30 min)', items:['25 min Z2 muito fácil','Pace ainda mais confortável que o 1º dia','Foca na postura: ombros relaxados, olhar ao horizonte'] },
+      { title:'Mobilidade (10 min)', items:['Pigeon pose 60s/lado','Figura 4 deitada 60s/lado','Rolo de foam IT band e glúteo'] },
+    ],
+    injury:'⚠️ Esta é a sessão mais fácil da semana — não puxes pelo pace.', xp:20 },
+
+  { week:1, slot:3, type:'gym', title:'Cadeia posterior base',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['Protocolo IT band','Ponte glúteos 15 reps ativação'] },
+      { title:'Força cadeia posterior (35 min)', items:['Hip thrust bilateral 4x12 (carga progressiva)','RDL unilateral 3x10/lado','Leg curl 3x15','Step-up degrau baixo 10cm 3x12/lado','Abdução anca com banda 3x20','Panturrilha excêntrica 3x20'] },
+      { title:'Core (5 min)', items:['Prancha 2x45s','Pallof press 2x12/lado'] },
+    ],
+    injury:'⚠️ Step-up em degrau máx. 10-15cm. Para se doer no joelho.', xp:25 },
+
+  // WEEK 2
+  { week:2, slot:0, type:'run', title:'Z2 + strides',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (5 min)', items:['Protocolo IT band completo','Strides de marcha 2x30m'] },
+      { title:'Corrida (32 min)', items:['25 min Z2 piso plano','4x80m strides suaves (acelerações suaves, não sprints)','Recuperação completa a andar entre strides'] },
+      { title:'Retorno (8 min)', items:['Caminhada 3 min','Alongamento IT band + pigeon pose','Rolo de foam'] },
+    ],
+    injury:'⚠️ Strides em piso plano. Cadência alta, passada curta.', xp:35 },
+
+  { week:2, slot:1, type:'gym', title:'Cadeia posterior — carga',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação IT band (5 min)', items:['Clamshell 2x15 com banda','Side-lying abduction 2x15'] },
+      { title:'Força (35 min)', items:['Hip thrust com carga 4x10 (aumenta peso vs S1)','RDL unilateral 4x10/lado','Leg curl 3x15','Panturrilha excêntrica lenta 3x20','Abdução anca com banda forte 3x20','Goblet squat 70° 3x10 (sem dor patelar)'] },
+      { title:'Core (5 min)', items:['Dead bug com peso 3x10','Prancha dinâmica 2x30s'] },
+    ],
+    injury:'⚠️ Goblet squat: para a 70° de flexão. Se houver desconforto no joelho, elimina.', xp:25 },
+
+  { week:2, slot:2, type:'run', title:'Corrida fácil',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (5 min)', items:['IT band protocolo','Corrida lenta 2 min'] },
+      { title:'Corrida (32 min)', items:['30 min Z2 contínuos','Cadência alvo: 170-175 spm (conta passos 20s = ~57-58 passos)','Respira pelo nariz se conseguires'] },
+      { title:'Retorno (8 min)', items:['Caminhada 3 min','IT band alongamento 3x30s/lado','Foam roller glúteo'] },
+    ],
+    injury:'', xp:30 },
+
+  { week:2, slot:3, type:'gym', title:'Core + estabilidade',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['IT band protocolo','Ponte glúteos ativação 15 reps'] },
+      { title:'Core funcional (25 min)', items:['Prancha lateral 3x60s/lado','Dead bug com peso 3x12','Pallof press 3x12/lado','Bird-dog lastrado 3x12/lado','Woodchop com cabo/halter 3x12/lado'] },
+      { title:'Cadeia posterior (15 min)', items:['Hip thrust unilateral 3x12/lado','Single-leg RDL 3x10/lado','Abdução anca 2x20'] },
+    ],
+    injury:'', xp:25 },
+
+  // WEEK 3
+  { week:3, slot:0, type:'run', title:'Intervalos curtos',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (10 min)', items:['IT band protocolo completo','10 min Z2 fácil'] },
+      { title:'Intervalos (25 min)', items:['4x4 min a pace 4:50-5:00/km','2 min recuperação Z2 entre cada','Mantém a forma — não balanças os ombros'] },
+      { title:'Retorno (10 min)', items:['8 min Z2 muito fácil','IT band protocolo + foam roller'] },
+    ],
+    injury:'⚠️ Primeiro treino de intensidade. Se o joelho protestar durante os intervalos, para.', xp:45 },
+
+  { week:3, slot:1, type:'gym', title:'Lower body — excêntrico',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['IT band protocolo','Clamshell 2x15 com banda'] },
+      { title:'Força excêntrica (35 min)', items:['Hip thrust pesado 4x10','RDL excêntrico (3s na descida) 4x8','Leg curl excêntrico (3s na descida) 3x12','Panturrilha excêntrica muito lenta 3x20','Step-up 10cm 3x12/lado','Goblet squat 70° 3x10'] },
+      { title:'Core (5 min)', items:['Prancha 3x45s','Copenhagen plank 3x20s/lado'] },
+    ],
+    injury:'⚠️ RDL e leg curl excêntrico: controla a descida a 3 seg. Protege isquiotibiais.', xp:25 },
+
+  { week:3, slot:2, type:'run', title:'Corrida longa Z2',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (5 min)', items:['IT band protocolo','Andar rápido 2 min'] },
+      { title:'Corrida longa (35 min)', items:['35 min Z2 contínuos','Mais longa até hoje — sem pressão de pace','Hidrata: bebe algo antes de sair'] },
+      { title:'Retorno (5 min)', items:['Caminhada 3 min','Foam roller + pigeon pose'] },
+    ],
+    injury:'⚠️ Se sentires a IT band a puxar, para e faz o alongamento lateral imediatamente.', xp:40 },
+
+  { week:3, slot:3, type:'gym', title:'Core funcional',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['IT band protocolo'] },
+      { title:'Core + cadeia posterior (35 min)', items:['Woodchop cabo 3x12/lado','Single-leg RDL 3x10/lado','Prancha lateral 3x60s/lado','Hip thrust unilateral 3x12/lado','Dead bug 3x12','Copenhagen plank 3x20s/lado'] },
+      { title:'Mobilidade (5 min)', items:['Alongamento quadricípites deitada 60s/lado','Mobilidade tornozelo 10 círculos/lado'] },
+    ],
+    injury:'', xp:25 },
+
+  // WEEK 4 — Recovery
+  { week:4, slot:0, type:'run', title:'Corrida fácil curta',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (5 min)', items:['IT band protocolo completo'] },
+      { title:'Corrida (25 min)', items:['22 min Z2 tranquilo','Foca na cadência e postura','Não há objetivos de pace esta semana'] },
+      { title:'Mobilidade (15 min)', items:['Pigeon pose 90s/lado','Figura 4 60s/lado','IT band 3x30s/lado','Foam roller completo'] },
+    ],
+    injury:'♻️ Semana de recuperação. A cartilagem nutre-se nesta semana — não é regressão.', xp:20 },
+
+  { week:4, slot:1, type:'gym', title:'Corpo inteiro leve',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['IT band protocolo','Ponte glúteos 15 reps leves'] },
+      { title:'Força leve (30 min)', items:['Hip thrust 2x12 (carga moderada)','RDL 2x12','Leg curl 2x15','Panturrilha 2x20','Prancha 2x45s','Dead bug 2x10'] },
+      { title:'Mobilidade (10 min)', items:['Mobilidade completa quadris e tornozelos'] },
+    ],
+    injury:'♻️ Sem falha muscular esta semana. Foco em técnica e movimento de qualidade.', xp:15 },
+
+  { week:4, slot:2, type:'run', title:'Regenerativa',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (5 min)', items:['IT band protocolo'] },
+      { title:'Corrida (20 min)', items:['18 min muito fácil','Z1 se conseguires — quase a andar rápido','Totalmente sem pressão'] },
+      { title:'Mobilidade (20 min)', items:['Sessão longa de mobilidade','Pigeon, figura 4, IT band, quadricípites','Foam roller completo corpo todo'] },
+    ],
+    injury:'♻️ Recuperação ativa. Deixa o corpo absorver as adaptações das 3 semanas.', xp:15 },
+
+  { week:4, slot:3, type:'rest', title:'Recuperação ativa',
+    duration:'45 min',
+    blocks:[
+      { title:'Opções (escolhe uma)', items:['Yoga ou pilates 45 min','Caminhada 45 min terreno plano','Natação suave 30 min','Foam roller completo + mobilidade 45 min'] },
+    ],
+    injury:'♻️ Sem carga muscular real hoje. O descanso é treino.', xp:10 },
+
+  // WEEK 5 — Build
+  { week:5, slot:0, type:'run', title:'Limiar contínuo',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (10 min)', items:['IT band protocolo','8 min Z2 fácil','4x20s acelerações suaves'] },
+      { title:'Limiar (22 min)', items:['18 min contínuos a 4:40-4:50/km','Esforço difícil mas controlado','Consegues dizer frases curtas, não parágrafos'] },
+      { title:'Retorno (13 min)', items:['10 min Z2','IT band protocolo completo'] },
+    ],
+    injury:'⚠️ Primeiro limiar do plano. Monitoriza joelho com atenção especial esta semana.', xp:55 },
+
+  { week:5, slot:1, type:'gym', title:'Cadeia posterior — força máx.',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['IT band protocolo','Clamshell 2x15 com banda forte'] },
+      { title:'Força (35 min)', items:['Hip thrust pesado 4x8 (carga máxima controlada)','RDL barra pesado 4x8','Leg curl excêntrico 3x12','Panturrilha excêntrica 3x20 lenta','Abdução anca com carga 3x12/lado'] },
+      { title:'Core (5 min)', items:['Copenhagen plank 3x20s','Prancha 2x45s'] },
+    ],
+    injury:'⚠️ Não aumentas a carga se o joelho está amarelo.', xp:25 },
+
+  { week:5, slot:2, type:'run', title:'Z2 + strides',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (5 min)', items:['IT band protocolo'] },
+      { title:'Corrida (35 min)', items:['28 min Z2 contínuos','6x100m strides ao ritmo de prova','Recuperação total entre strides (andar 60s)'] },
+      { title:'Retorno (5 min)', items:['IT band protocolo + foam roller'] },
+    ],
+    injury:'', xp:40 },
+
+  { week:5, slot:3, type:'gym', title:'Core + estabilidade',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['IT band protocolo'] },
+      { title:'Estabilidade (35 min)', items:['Copenhagen plank 3x25s/lado','Single-leg RDL 3x10/lado','Prancha lateral 3x60s','Hip thrust unilateral 3x12/lado','Woodchop 3x12/lado','Pallof press 3x12/lado'] },
+      { title:'Mobilidade (5 min)', items:['Mobilidade quadris + alongamento IT band'] },
+    ],
+    injury:'', xp:25 },
+
+  // WEEK 6 — Volume pico
+  { week:6, slot:0, type:'run', title:'Intervalos VO2max',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (10 min)', items:['IT band protocolo','8 min Z2','2 strides suaves'] },
+      { title:'Intervalos (25 min)', items:['5x3 min a 4:25-4:40/km','3 min recuperação Z2 entre cada','Total: 15 min de esforço'] },
+      { title:'Retorno (10 min)', items:['8 min Z2','IT band protocolo completo'] },
+    ],
+    injury:'⚠️ Mais longa semana do plano. Se o joelho amarelo, elimina 1 intervalo.', xp:60 },
+
+  { week:6, slot:1, type:'gym', title:'Lower body — pico volume',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['IT band protocolo completo'] },
+      { title:'Força (35 min)', items:['Hip thrust máximo 4x10','RDL barra 4x10','Leg curl 3x15','Panturrilha excêntrica 3x20','Clamshell banda forte 3x20/lado','Step-up 10cm 3x12/lado'] },
+      { title:'Core (5 min)', items:['Prancha 2x60s','Dead bug 2x12'] },
+    ],
+    injury:'', xp:25 },
+
+  { week:6, slot:2, type:'run', title:'Corrida longa Z2',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (5 min)', items:['IT band protocolo','Andar rápido 2 min'] },
+      { title:'Corrida longa (35 min)', items:['35 min Z2 piso plano','Maior corrida do plano','Come algo leve 1h antes','Leva água se possível'] },
+      { title:'Retorno (5 min)', items:['IT band protocolo obrigatório — foam roller 5 min'] },
+    ],
+    injury:'⚠️ Se sentires IT band a puxar ao km 20+, abranda e faz o alongamento lateral.', xp:45 },
+
+  { week:6, slot:3, type:'gym', title:'Core + upper body',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['IT band protocolo'] },
+      { title:'Upper + core (35 min)', items:['Remada halteres 3x12','Press militar 3x12','Prancha dinâmica 3x45s','Dead bug lastrado 3x15','Woodchop 3x12/lado','Rotação russa 3x20'] },
+      { title:'Mobilidade (5 min)', items:['Mobilidade torácica + IT band'] },
+    ],
+    injury:'', xp:25 },
+
+  // WEEK 7 — Recovery 2
+  { week:7, slot:0, type:'run', title:'Corrida fácil',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (5 min)', items:['IT band protocolo'] },
+      { title:'Corrida (28 min)', items:['25 min Z2 tranquilo','Sem pressão de pace nem distância','Foca no prazer de correr'] },
+      { title:'Mobilidade (12 min)', items:['Sessão de mobilidade completa','IT band, quadris, tornozelos'] },
+    ],
+    injury:'♻️ Segunda semana de recuperação. Crítica para absorver o pico de volume.', xp:20 },
+
+  { week:7, slot:1, type:'gym', title:'Corpo inteiro leve',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['IT band protocolo'] },
+      { title:'Força leve (30 min)', items:['Hip thrust 2x12 moderado','RDL 2x12','Leg curl 2x15','Prancha 2x45s','Clamshell 2x15'] },
+      { title:'Mobilidade (10 min)', items:['Foam roller completo + mobilidade quadris'] },
+    ],
+    injury:'♻️ Sem falha muscular. Técnica e movimento de qualidade.', xp:15 },
+
+  { week:7, slot:2, type:'run', title:'Regenerativa + strides',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (5 min)', items:['IT band protocolo'] },
+      { title:'Corrida (25 min)', items:['20 min Z2 suave','4x80m strides muito suaves no final','As pernas devem sentir-se leves'] },
+      { title:'Retorno + mobilidade (15 min)', items:['IT band protocolo completo','Foam roller extenso'] },
+    ],
+    injury:'♻️ Strides suaves. O objetivo é acordar as pernas, não cansar.', xp:20 },
+
+  { week:7, slot:3, type:'rest', title:'Recuperação ativa',
+    duration:'45 min',
+    blocks:[
+      { title:'Recuperação ativa (escolhe uma)', items:['Yoga ou pilates 45 min','Caminhada 40 min plano','Natação suave 30 min','Foam roller completo + mobilidade'] },
+    ],
+    injury:'♻️ Prepara o corpo para a fase de pico final.', xp:10 },
+
+  // WEEK 8 — Peak
+  { week:8, slot:0, type:'run', title:'Simulação de prova 6km',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (10 min)', items:['IT band protocolo','8 min Z2','Strides de ativação 3x30m'] },
+      { title:'Simulação (28 min)', items:['6 km exatamente a 4:55-5:00/km','Memoriza como se sente este pace','Não aceleres — consistência é o objetivo'] },
+      { title:'Retorno (7 min)', items:['5 min Z2 a andar','IT band protocolo'] },
+    ],
+    injury:'⚠️ Primeira simulação real. Este pace vai parecer difícil — é normal.', xp:65 },
+
+  { week:8, slot:1, type:'gym', title:'Cadeia posterior — pico',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['IT band protocolo'] },
+      { title:'Força (35 min)', items:['Hip thrust máximo 4x8','RDL pesado 4x8','Leg curl excêntrico 3x12','Panturrilha excêntrica 3x20','Abdução anca carga 3x15'] },
+      { title:'Core (5 min)', items:['Copenhagen plank 3x20s','Prancha 2x45s'] },
+    ],
+    injury:'⚠️ Não aumentas carga se joelho amarelo esta semana.', xp:25 },
+
+  { week:8, slot:2, type:'run', title:'Z2 + limiar curto',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (10 min)', items:['IT band protocolo','8 min Z2'] },
+      { title:'Limiar (22 min)', items:['2x10 min a 4:45/km','5 min Z2 de recuperação entre esforços'] },
+      { title:'Retorno (13 min)', items:['10 min Z2','IT band protocolo completo'] },
+    ],
+    injury:'', xp:55 },
+
+  { week:8, slot:3, type:'gym', title:'Core + estabilidade',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['IT band protocolo'] },
+      { title:'Estabilidade (35 min)', items:['Copenhagen plank 3x25s/lado','Single-leg RDL 3x12/lado','Prancha 3x60s','Hip thrust unilateral 3x15/lado','Woodchop 3x12/lado'] },
+      { title:'Mobilidade (5 min)', items:['Mobilidade quadris + IT band'] },
+    ],
+    injury:'', xp:25 },
+
+  // WEEK 9 — Last load
+  { week:9, slot:0, type:'run', title:'Intervalos finais',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (10 min)', items:['IT band protocolo','8 min Z2'] },
+      { title:'Intervalos (23 min)', items:['5x3 min a 4:20-4:35/km','90s recuperação (andar ou trote muito lento)','Últimos intervalos do plano — dá tudo'] },
+      { title:'Retorno (12 min)', items:['10 min Z2','IT band protocolo'] },
+    ],
+    injury:'⚠️ Últimos intervalos. Depois disto começa o taper.', xp:65 },
+
+  { week:9, slot:1, type:'gym', title:'Lower moderado',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (5 min)', items:['IT band protocolo'] },
+      { title:'Força (30 min)', items:['Hip thrust 3x10','RDL 3x10','Leg curl 3x15','Panturrilha excêntrica 3x20','Abdução anca 2x20'] },
+      { title:'Mobilidade (10 min)', items:['Mobilidade completa quadris e tornozelos'] },
+    ],
+    injury:'', xp:20 },
+
+  { week:9, slot:2, type:'run', title:'Simulação 7km',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (8 min)', items:['IT band protocolo','6 min Z2'] },
+      { title:'Simulação (32 min)', items:['7 km a pace 4:55-5:00/km','Última corrida longa antes da prova','Sente a confiança a crescer'] },
+      { title:'Retorno (5 min)', items:['IT band protocolo obrigatório'] },
+    ],
+    injury:'⚠️ Depois desta corrida o trabalho duro acabou. O taper fará o resto.', xp:70 },
+
+  { week:9, slot:3, type:'gym', title:'Core + mobilidade',
+    duration:'45 min',
+    blocks:[
+      { title:'Core leve (20 min)', items:['Prancha 2x45s','Dead bug 2x12','Clamshell 2x15'] },
+      { title:'Mobilidade extensiva (25 min)', items:['Foam roller completo corpo todo','Pigeon pose 90s/lado','IT band 3x30s/lado','Mobilidade tornozelo e anca','Estica tudo o que foi trabalhado'] },
+    ],
+    injury:'', xp:15 },
+
+  // WEEK 10 — Taper
+  { week:10, slot:0, type:'run', title:'Leve + strides',
+    duration:'45 min',
+    blocks:[
+      { title:'Aquecimento (5 min)', items:['IT band protocolo'] },
+      { title:'Corrida (25 min)', items:['15 min Z2 muito fácil','4x100m a pace de prova (4:58/km)','Sente as pernas com energia — estão carregadas'] },
+      { title:'Mobilidade (15 min)', items:['IT band protocolo completo','Mobilidade extensiva — última sessão de preparação'] },
+    ],
+    injury:'🏁 Taper: o trabalho está feito. Esta semana é só chegar fresca ao dia 31.', xp:25 },
+
+  { week:10, slot:1, type:'gym', title:'Ativação leve',
+    duration:'45 min',
+    blocks:[
+      { title:'Ativação (15 min)', items:['IT band protocolo','Hip thrust 2x10 leve','Clamshell 2x15','Prancha 2x45s'] },
+      { title:'Mobilidade extensiva (30 min)', items:['Foam roller corpo todo','Pigeon pose 90s/lado','Estica tudo sem forçar','Visualiza a prova — imagina o teu pace'] },
+    ],
+    injury:'🏁 Sem falha muscular. Sem carga pesada. Só ativação e mobilidade.', xp:15 },
+
+  { week:10, slot:2, type:'run', title:'Corrida muito fácil',
+    duration:'45 min',
+    blocks:[
+      { title:'Corrida (12 min)', items:['10-12 min Z1-Z2 apenas','Passeio corrido — as pernas devem sentir-se incríveis','Para quando quiseres'] },
+      { title:'Rituais pré-prova (30 min)', items:['Prepara o equipamento e sapatilhas','Planeia o aquecimento do dia 31 (10 min Z2 antes)','Hidrata bem: 2-3L de água hoje e amanhã','Come bem: arroz, batata, aveia — carboidratos'] },
+    ],
+    injury:'🏁 Guarda energia. Confia nas 9 semanas que construíste.', xp:15 },
+
+  { week:10, slot:3, type:'run', title:'🏁 PROVA — 10KM',
+    duration:'~50 min',
+    blocks:[
+      { title:'Antes (pré-prova)', items:['Protocolo IT band 5 min','10 min Z2 de aquecimento','3 strides suaves a pace de prova','Posiciona-te com calma'] },
+      { title:'Estratégia de corrida', items:['Km 1-3: sai a 5:05/km — mais devagar que queres','Km 3-7: mantém 4:58-5:02/km constante','Km 7-9: avalia como te sentes','Km 9-10: tudo o que resta — deixa tudo na pista'] },
+      { title:'Após a prova', items:['Caminhada 5 min imediata','IT band protocolo completo','Come algo com proteína e carboidratos','Celebra — mereceste cada segundo'] },
+    ],
+    injury:'🏁 Este é o dia. Sub 50:00 está ao teu alcance.', xp:200 },
+];
+
+// ─── STATE ───────────────────────────────────────────────────────
+let state = JSON.parse(localStorage.getItem('joana_training_v2') || 'null') || {
+  done: {}, skipped: {}, currentWeek: 1, xp: 0, streak: 0, lastTrainDate: null, pain: null, quoteIdx: 0,
+  schedule: ['Segunda','Quarta','Sexta','Domingo'] // default from user preference
+};
+
+function saveState() { localStorage.setItem('joana_training_v2', JSON.stringify(state)); }
+
+// ─── QUOTES ──────────────────────────────────────────────────────
+function renderQuote() {
+  document.getElementById('quote-text').textContent = quotes[state.quoteIdx % quotes.length];
+}
+function newQuote() {
+  state.quoteIdx = (state.quoteIdx + 1) % quotes.length;
+  saveState(); renderQuote();
+}
+
+// ─── PAIN ────────────────────────────────────────────────────────
+const painMsgs = {
+  green: '✅ Ótimo! Podes treinar normalmente hoje. Mantém o protocolo IT band.',
+  yellow: '⚠️ Reduz o volume 30% hoje. Elimina intervalos e carga máxima. Prioriza mobilidade.',
+  red: '🛑 Descansa hoje. Se persiste 3+ dias, contacta o fisioterapeuta antes de retomar.'
+};
+function setPain(level, btn) {
+  state.pain = level;
+  saveState();
+  document.querySelectorAll('.pain-btn').forEach(b => b.className = 'pain-btn');
+  btn.classList.add('active-' + level);
+  document.getElementById('pain-msg').textContent = painMsgs[level];
+}
+
+// ─── SCHEDULE BAR ────────────────────────────────────────────────
+function renderScheduleBar() {
+  const bar = document.getElementById('schedule-bar');
+  const types = getWeekDays(currentWeek).map(d => d.type);
+  bar.innerHTML = types.map(t => `<div class="sched-dot ${t}"></div>`).join('');
+}
+
+// ─── WEEK / DAY RENDERING ────────────────────────────────────────
+let currentWeek = state.currentWeek || 1;
+let expandedDay = null;
+
+function getWeekDays(week) {
+  const sched = state.schedule;
+  return plan.filter(d => d.week === week).map((d, i) => ({
+    ...d, dayName: sched[i] || `Dia ${i+1}`
+  }));
+}
+
+function dayKey(d) { return `w${d.week}_s${d.slot}`; }
+
+function renderWeek() {
+  const days = getWeekDays(currentWeek);
+  const container = document.getElementById('days-list');
+  container.innerHTML = '';
+
+  document.getElementById('week-nav-title').textContent = `Semana ${currentWeek} de 10`;
+  document.getElementById('prev-btn').disabled = currentWeek <= 1;
+  document.getElementById('next-btn').disabled = currentWeek >= 10;
+
+  renderScheduleBar();
+
+  const allDone = days.every(d => state.done[dayKey(d)] || state.skipped[dayKey(d)]);
+  const allActuallyDone = days.every(d => state.done[dayKey(d)]);
+  const banner = document.getElementById('week-complete-banner');
+  const bannerText = document.getElementById('week-complete-text');
+  if (allDone && days.length > 0) {
+    banner.classList.add('show');
+    bannerText.textContent = allActuallyDone
+      ? `🌟 Semana ${currentWeek} concluída a 100%! +${days.reduce((a,d)=>a+d.xp,0)} XP total`
+      : `✅ Semana ${currentWeek} fechada! Continua assim.`;
+  } else { banner.classList.remove('show'); }
+
+  days.forEach(d => {
+    const key = dayKey(d);
+    const isDone = !!state.done[key];
+    const isSkipped = !!state.skipped[key];
+    const isExpanded = expandedDay === key;
+
+    const card = document.createElement('div');
+    card.className = `day-card ${d.type}-type${isDone?' done':''}${isSkipped?' skipped':''}${isExpanded?' expanded':''}`;
+
+    const checkIcon = isDone ? '✓' : isSkipped ? '✕' : (d.type === 'run' ? '🏃' : d.type === 'gym' ? '💪' : '😴');
+
+    const blocksHTML = d.blocks.map(b => `
+      <div class="workout-block">
+        <div class="workout-block-title">${b.title}</div>
+        <div class="workout-items">
+          ${b.items.map(item => `<div class="workout-item"><div class="workout-item-dot"></div><div>${item}</div></div>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    const actionHTML = isDone || isSkipped ? `
+      <div class="action-row">
+        <button class="btn-undo" onclick="undoDay('${key}', event)">↩ desfazer</button>
+      </div>
+    ` : `
+      <div class="action-row">
+        <button class="btn-done" onclick="markDone('${key}', '${d.type}', ${d.xp}, event)">✓ Concluído! +${d.xp} XP</button>
+        <button class="btn-skip" onclick="markSkipped('${key}', event)">Saltar</button>
+      </div>
+    `;
+
+    card.innerHTML = `
+      <div class="day-header" onclick="toggleExpand('${key}')">
+        <div class="day-check">${checkIcon}</div>
+        <div class="day-info">
+          <div class="day-name">${d.dayName}</div>
+          <div class="day-title">${d.title}</div>
+        </div>
+        <div class="day-duration">⏱ ${d.duration}</div>
+      </div>
+      <div class="day-body">
+        <div class="day-body-inner">
+          ${blocksHTML}
+          ${d.injury ? `<div class="injury-note">${d.injury}</div>` : ''}
+          ${actionHTML}
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  updateStats();
+}
+
+function toggleExpand(key) {
+  expandedDay = expandedDay === key ? null : key;
+  renderWeek();
+}
+
+function markDone(key, type, xp, e) {
+  e.stopPropagation();
+  state.done[key] = true;
+  delete state.skipped[key];
+  state.xp += xp;
+  const today = new Date().toDateString();
+  if (state.lastTrainDate !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    state.streak = state.lastTrainDate === yesterday ? state.streak + 1 : 1;
+    state.lastTrainDate = today;
+  }
+  expandedDay = null;
+  saveState(); renderWeek(); celebrate(type, xp);
+}
+
+function markSkipped(key, e) {
+  e.stopPropagation();
+  delete state.done[key];
+  state.skipped[key] = true;
+  expandedDay = null;
+  saveState(); renderWeek();
+}
+
+function undoDay(key, e) {
+  e.stopPropagation();
+  const d = plan.find(d => dayKey(d) === key);
+  if (state.done[key] && d) state.xp = Math.max(0, state.xp - d.xp);
+  delete state.done[key];
+  delete state.skipped[key];
+  expandedDay = null;
+  saveState(); renderWeek();
+}
+
+function changeWeek(dir) {
+  currentWeek = Math.max(1, Math.min(10, currentWeek + dir));
+  state.currentWeek = currentWeek;
+  expandedDay = null;
+  saveState(); renderWeek();
+}
+
+function updateStats() {
+  const totalDone = Object.keys(state.done).length;
+  const totalSessions = plan.length;
+  const pct = Math.round((totalDone / totalSessions) * 100);
+  const weeksWithAny = new Set(plan.filter(d => state.done[dayKey(d)]).map(d => d.week)).size;
+  document.getElementById('xp-total').textContent = state.xp.toLocaleString();
+  document.getElementById('stat-streak').textContent = state.streak;
+  document.getElementById('stat-done').textContent = totalDone;
+  document.getElementById('stat-weeks').textContent = `${weeksWithAny}/10`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  if (totalDone >= totalSessions && !state.finalCelebrated) {
+    state.finalCelebrated = true; saveState();
+    setTimeout(() => finalCelebration(), 500);
+  }
+}
+
+// ─── DAY EDITOR ──────────────────────────────────────────────────
+let editorSelected = []; // days currently selected in editor
+let editorSlots = [];    // ordered slots (day names)
+let dragSrcIdx = null;
+
+function openEditor() {
+  editorSelected = [...state.schedule];
+  editorSlots = [...state.schedule];
+  renderDowPicker();
+  renderSlots();
+  document.getElementById('sheet-backdrop').classList.add('show');
+  document.getElementById('day-editor').classList.add('show');
+}
+
+function closeEditor() {
+  document.getElementById('sheet-backdrop').classList.remove('show');
+  document.getElementById('day-editor').classList.remove('show');
+}
+
+function renderDowPicker() {
+  const picker = document.getElementById('dow-picker');
+  picker.innerHTML = '';
+  ALL_DAYS.forEach(day => {
+    const btn = document.createElement('button');
+    btn.className = 'dow-btn' + (editorSelected.includes(day) ? ' selected' : '');
+    btn.textContent = day.substring(0,3);
+    btn.title = day;
+    btn.onclick = () => toggleDow(day, btn);
+    picker.appendChild(btn);
+  });
+  updateDowCount();
+}
+
+function toggleDow(day, btn) {
+  if (editorSelected.includes(day)) {
+    if (editorSelected.length <= 1) return; // min 1
+    editorSelected = editorSelected.filter(d => d !== day);
+    editorSlots = editorSlots.filter(d => d !== day);
+    btn.classList.remove('selected');
+  } else {
+    if (editorSelected.length >= 4) {
+      // replace the last slot with new day
+      const removed = editorSlots[editorSlots.length - 1];
+      editorSelected = editorSelected.filter(d => d !== removed);
+      editorSlots = editorSlots.filter(d => d !== removed);
+      document.querySelectorAll('.dow-btn').forEach(b => {
+        if (b.title === removed) b.classList.remove('selected');
+      });
+    }
+    editorSelected.push(day);
+    editorSlots.push(day);
+    btn.classList.add('selected');
+  }
+  updateDowCount();
+  renderSlots();
+}
+
+function updateDowCount() {
+  const n = editorSelected.length;
+  const el = document.getElementById('dow-count');
+  el.textContent = n < 4 ? `${n}/4 selecionados — escolhe mais ${4-n}` : '4/4 selecionados ✓';
+  el.style.color = n === 4 ? 'var(--gym)' : 'var(--muted)';
+}
+
+function renderSlots() {
+  const list = document.getElementById('slots-list');
+  list.innerHTML = '';
+  const typeLabels = { run:'🏃 Corrida', gym:'💪 Musculação', rest:'😴 Descanso' };
+
+  editorSlots.forEach((day, i) => {
+    const sessionType = SESSION_TYPES[i] || 'rest';
+    const row = document.createElement('div');
+    row.className = 'slot-row';
+    row.draggable = true;
+    row.dataset.idx = i;
+
+    row.innerHTML = `
+      <span class="slot-drag-handle">⠿</span>
+      <span class="slot-num">${i+1}</span>
+      <span class="slot-day-name">${day}</span>
+      <span class="slot-type-badge ${sessionType}">${typeLabels[sessionType]}</span>
+    `;
+
+    // Drag events
+    row.addEventListener('dragstart', e => {
+      dragSrcIdx = i;
+      row.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    row.addEventListener('dragend', () => {
+      row.classList.remove('dragging');
+      document.querySelectorAll('.slot-row').forEach(r => r.classList.remove('drag-over'));
+    });
+    row.addEventListener('dragover', e => {
+      e.preventDefault();
+      document.querySelectorAll('.slot-row').forEach(r => r.classList.remove('drag-over'));
+      row.classList.add('drag-over');
+    });
+    row.addEventListener('drop', e => {
+      e.preventDefault();
+      if (dragSrcIdx === null || dragSrcIdx === i) return;
+      const moved = editorSlots.splice(dragSrcIdx, 1)[0];
+      editorSlots.splice(i, 0, moved);
+      dragSrcIdx = null;
+      renderSlots();
+    });
+
+    // Touch drag support
+    let touchStartY = 0, touchItem = null;
+    row.addEventListener('touchstart', e => {
+      touchStartY = e.touches[0].clientY;
+      dragSrcIdx = i;
+    }, {passive:true});
+    row.addEventListener('touchmove', e => {
+      e.preventDefault();
+      const y = e.touches[0].clientY;
+      const els = document.elementsFromPoint(e.touches[0].clientX, y);
+      const target = els.find(el => el.classList.contains('slot-row') && el !== row);
+      document.querySelectorAll('.slot-row').forEach(r => r.classList.remove('drag-over'));
+      if (target) target.classList.add('drag-over');
+    }, {passive:false});
+    row.addEventListener('touchend', e => {
+      const y = e.changedTouches[0].clientY;
+      const els = document.elementsFromPoint(e.changedTouches[0].clientX, y);
+      const target = els.find(el => el.classList.contains('slot-row') && el !== row);
+      document.querySelectorAll('.slot-row').forEach(r => r.classList.remove('drag-over'));
+      if (target) {
+        const targetIdx = parseInt(target.dataset.idx);
+        if (!isNaN(targetIdx) && targetIdx !== dragSrcIdx) {
+          const moved = editorSlots.splice(dragSrcIdx, 1)[0];
+          editorSlots.splice(targetIdx, 0, moved);
+          renderSlots();
+        }
+      }
+      dragSrcIdx = null;
+    });
+
+    list.appendChild(row);
+  });
+}
+
+function saveSchedule() {
+  if (editorSlots.length !== 4) {
+    alert('Seleciona exatamente 4 dias antes de guardar.');
+    return;
+  }
+  state.schedule = [...editorSlots];
+  saveState();
+  closeEditor();
+  renderWeek();
+  // Mini celebration
+  showCelebration('📅','HORÁRIO ATUALIZADO!',`Os teus dias de treino são agora:\n${editorSlots.join(' · ')}`, false);
+}
+
+// ─── CELEBRATIONS ────────────────────────────────────────────────
+function celebrate(type, xp) {
+  const msgs = {
+    run: ['🏃 Kilómetros na conta!', '⚡ Joelho feliz, pulmões mais fortes!', '🔥 Pace a baixar, determinação a subir!'],
+    gym: ['💪 Glúteos de aço, joelho protegido!', '🦵 Cadeia posterior ativada!', '⚡ Cada rep é proteção para o dia 31!'],
+    rest: ['😴 Descanso é treino! A cartilagem agradece.', '🌙 Recuperação inteligente — é assim que se chega ao dia 31.']
+  };
+  const emojis = { run:'🏃', gym:'💪', rest:'😴' };
+  const titles = { run:'FEITO!', gym:'FORÇA!', rest:'SMART!' };
+  const msgList = msgs[type] || msgs.rest;
+  showCelebration(emojis[type]||'⭐', titles[type]||'FEITO!',
+    msgList[Math.floor(Math.random()*msgList.length)] + `\n\n+${xp} XP ganhos!`, false);
+}
+
+function finalCelebration() {
+  showCelebration('🏆','SUB 5:00!',
+    'Joana, completaste o plano inteiro.\n\nDez semanas. Joelho respeitado. Pace conquistado.\n\nO dia 31 de maio foi só a confirmação do que já eras. 🥹', true);
+}
+
+function showCelebration(emoji, title, text, big) {
+  document.getElementById('cel-emoji').textContent = emoji;
+  document.getElementById('cel-title').textContent = title;
+  document.getElementById('cel-text').textContent = text;
+  document.getElementById('celebration').classList.add('show');
+  if (big) spawnConfetti();
+}
+
+function closeCelebration() {
+  document.getElementById('celebration').classList.remove('show');
+  document.getElementById('confetti').innerHTML = '';
+}
+
+function spawnConfetti() {
+  const container = document.getElementById('confetti');
+  container.innerHTML = '';
+  const colors = ['#f0e040','#40d9a0','#c080ff','#ff6060','#40a0ff','#ff9040'];
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    const color = colors[Math.floor(Math.random()*colors.length)];
+    const size = 6 + Math.random()*10;
+    el.style.cssText = `position:absolute;left:${Math.random()*100}vw;top:-20px;width:${size}px;height:${size}px;background:${color};border-radius:${Math.random()>.5?'50%':'2px'};animation:confettiFall ${2+Math.random()*2}s ${Math.random()*2}s ease-in forwards;`;
+    container.appendChild(el);
+  }
+}
+
+// ─── INIT ────────────────────────────────────────────────────────
+renderQuote();
+renderWeek();
+
+if (state.pain) {
+  const btn = document.querySelector(`.pain-btn:nth-child(${state.pain==='green'?1:state.pain==='yellow'?2:3})`);
+  if (btn) { btn.classList.add('active-'+state.pain); document.getElementById('pain-msg').textContent = painMsgs[state.pain]; }
+}
+</script>
+</body>
+</html>
